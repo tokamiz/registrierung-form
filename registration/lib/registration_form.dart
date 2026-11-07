@@ -62,10 +62,14 @@ class _RegistrationFormState extends State<RegistrationForm> {
                       ),
                     ),
                     validator: (value) {
-                      if (value == null || value.isEmpty) {
+                      final nameRegex = RegExp(
+                        r"^[\p{L}\s'-]+$",
+                        unicode: true,
+                      );
+
+                      if (value == null || value.trim().isEmpty) {
                         return 'Bitte geben Sie Ihren Namen ein.';
-                      }
-                      if (int.tryParse(value) != null) {
+                      } else if (!nameRegex.hasMatch(value)) {
                         return 'Der Name darf nur aus Buchstaben bestehen.';
                       }
                       return null;
@@ -92,7 +96,7 @@ class _RegistrationFormState extends State<RegistrationForm> {
                         r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
                       );
 
-                      if (value == null || value.isEmpty) {
+                      if (value == null || value.trim().isEmpty) {
                         return 'Bitte geben Sie Ihre E-Mail-Adresse ein.';
                       } else if (!emailRegex.hasMatch(value)) {
                         return 'Bitte geben Sie eine gültige E-Mail-Adresse ein';
@@ -130,7 +134,7 @@ class _RegistrationFormState extends State<RegistrationForm> {
                     ),
                     obscureText: !_isPasswordVisible,
                     validator: (value) {
-                      if (value == null || value.isEmpty) {
+                      if (value == null || value.trim().isEmpty) {
                         return 'Bitte geben Sie Ihr Passwort ein.';
                       }
                       return null;
@@ -154,7 +158,7 @@ class _RegistrationFormState extends State<RegistrationForm> {
                     keyboardType: TextInputType.phone,
                     validator: (value) {
                       final telRegex = RegExp(r'^(?:[+0][1-9])?[0-9]{10,12}$');
-                      if (value == null || value.isEmpty) {
+                      if (value == null || value.trim().isEmpty) {
                         return 'Bitte geben Sie Ihre Telefonnummer ein.';
                       } else if (!telRegex.hasMatch(value)) {
                         return 'Bitte geben Sie eine gültige Telefonnummer ein.';
@@ -166,9 +170,9 @@ class _RegistrationFormState extends State<RegistrationForm> {
                   SizedBox(height: 16),
                   ElevatedButton(
                     onPressed: _isFormValid
-                        ? () {
+                        ? () async {
                             if (_formKey.currentState!.validate()) {
-                              showDialog(
+                              await showDialog(
                                 context: context,
                                 builder: (context) => AlertDialog(
                                   title: Text('Registrierung erfolgreich!'),
@@ -179,18 +183,20 @@ class _RegistrationFormState extends State<RegistrationForm> {
                                     TextButton(
                                       onPressed: () {
                                         Navigator.of(context).pop();
-                                        _formKey.currentState!.reset();
-
-                                        setState(() {
-                                          _isFormValid = false;
-                                          _isPasswordVisible = false;
-                                        });
                                       },
                                       child: Text('OK'),
                                     ),
                                   ],
                                 ),
                               );
+
+                              if (!mounted) return;
+                              _formKey.currentState!.reset();
+
+                              setState(() {
+                                _isFormValid = false;
+                                _isPasswordVisible = false;
+                              });
                             }
                           }
                         : null,
@@ -203,5 +209,14 @@ class _RegistrationFormState extends State<RegistrationForm> {
         ),
       ),
     );
+  }
+
+  @override
+  void dispose() {
+    nameController.dispose();
+    emailController.dispose();
+    passwordController.dispose();
+    phoneController.dispose();
+    super.dispose();
   }
 }
