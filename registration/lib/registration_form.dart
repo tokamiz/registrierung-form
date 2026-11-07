@@ -13,7 +13,21 @@ class _RegistrationFormState extends State<RegistrationForm> {
   TextEditingController emailController = TextEditingController();
   TextEditingController passwordController = TextEditingController();
   TextEditingController phoneController = TextEditingController();
+
+  final _nameKey = GlobalKey<FormFieldState<String>>();
+  final _emailKey = GlobalKey<FormFieldState<String>>();
+  final _passwordKey = GlobalKey<FormFieldState<String>>();
+  final _phoneKey = GlobalKey<FormFieldState<String>>();
+
+  bool _checkFormValid() {
+    return (_nameKey.currentState?.isValid ?? false) &&
+        (_emailKey.currentState?.isValid ?? false) &&
+        (_passwordKey.currentState?.isValid ?? false) &&
+        (_phoneKey.currentState?.isValid ?? false);
+  }
+
   bool _isPasswordVisible = false;
+  bool _isFormValid = false;
 
   @override
   Widget build(BuildContext context) {
@@ -27,9 +41,15 @@ class _RegistrationFormState extends State<RegistrationForm> {
             child: Form(
               key: _formKey,
               autovalidateMode: AutovalidateMode.onUserInteraction,
+              onChanged: () {
+                setState(() {
+                  _isFormValid = _checkFormValid();
+                });
+              },
               child: Column(
                 children: [
                   TextFormField(
+                    key: _nameKey,
                     controller: nameController,
                     decoration: InputDecoration(
                       hintText: 'Max Mustermann',
@@ -53,6 +73,7 @@ class _RegistrationFormState extends State<RegistrationForm> {
                   ),
                   SizedBox(height: 16),
                   TextFormField(
+                    key: _emailKey,
                     controller: emailController,
                     decoration: InputDecoration(
                       hintText: 'deine@email.com',
@@ -73,7 +94,7 @@ class _RegistrationFormState extends State<RegistrationForm> {
 
                       if (value == null || value.isEmpty) {
                         return 'Bitte geben Sie Ihre E-Mail-Adresse ein.';
-                      }else if(!emailRegex.hasMatch(value)) {
+                      } else if (!emailRegex.hasMatch(value)) {
                         return 'Bitte geben Sie eine gültige E-Mail-Adresse ein';
                       }
 
@@ -82,6 +103,7 @@ class _RegistrationFormState extends State<RegistrationForm> {
                   ),
                   SizedBox(height: 16),
                   TextFormField(
+                    key: _passwordKey,
                     controller: passwordController,
                     decoration: InputDecoration(
                       hintText: 'Dein Passwort',
@@ -116,9 +138,10 @@ class _RegistrationFormState extends State<RegistrationForm> {
                   ),
                   SizedBox(height: 16),
                   TextFormField(
+                    key: _phoneKey,
                     controller: phoneController,
                     decoration: InputDecoration(
-                      hintText: '0178 12345567',
+                      hintText: '017812345567',
                       labelText: 'Telefonnummer',
                       prefixIcon: Icon(Icons.phone),
                       border: OutlineInputBorder(
@@ -133,12 +156,45 @@ class _RegistrationFormState extends State<RegistrationForm> {
                       final telRegex = RegExp(r'^(?:[+0][1-9])?[0-9]{10,12}$');
                       if (value == null || value.isEmpty) {
                         return 'Bitte geben Sie Ihre Telefonnummer ein.';
-                      }else if(!telRegex.hasMatch(value)) {
+                      } else if (!telRegex.hasMatch(value)) {
                         return 'Bitte geben Sie eine gültige Telefonnummer ein.';
                       }
 
                       return null;
                     },
+                  ),
+                  SizedBox(height: 16),
+                  ElevatedButton(
+                    onPressed: _isFormValid
+                        ? () {
+                            if (_formKey.currentState!.validate()) {
+                              showDialog(
+                                context: context,
+                                builder: (context) => AlertDialog(
+                                  title: Text('Registrierung erfolgreich!'),
+                                  content: Text(
+                                    'Benutzer: ${nameController.text}\nE-Mail: ${emailController.text}',
+                                  ),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () {
+                                        Navigator.of(context).pop();
+                                        _formKey.currentState!.reset();
+
+                                        setState(() {
+                                          _isFormValid = false;
+                                          _isPasswordVisible = false;
+                                        });
+                                      },
+                                      child: Text('OK'),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            }
+                          }
+                        : null,
+                    child: Text('Registrieren'),
                   ),
                 ],
               ),
