@@ -46,7 +46,7 @@ class _RegistrationFormState extends State<RegistrationForm> {
                   _isFormValid = _checkFormValid();
                 });
               },
-              child: Column(
+              child: ListView(
                 children: [
                   TextFormField(
                     key: _nameKey,
